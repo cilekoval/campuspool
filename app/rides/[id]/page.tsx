@@ -1,0 +1,69 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase/client";
+
+export default function RideDetailPage() {
+  const [ride, setRide] = useState<any>(null);
+  const [members, setMembers] = useState<any[]>([]);
+  const [userId, setUserId] = useState("");
+  const [message, setMessage] = useState("");
+  const rideId = typeof window !== "undefined"
+    ? window.location.pathname.split("/").pop() : "";
+
+  async function load() {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) { window.location.href = "/login"; return; }
+    setUserId(userData.user.id);
+
+    const { data: rideData } = await supabase
+      .from("rides").select("*, profiles!host_id(name)").eq("id", rideId).single();
+    setRide(rideData);
+
+    const { data: memberData } = await supabase
+      .from("ride_members").select("*, profiles!user_id(name)").eq("ride_id", rideId);
+    setMembers(memberData ?? []);
+  }
+
+  useEffect(() => { load(); }, []);
+
+  async function handleJoin() {
+    const { error } = await supabase.from("ride_members")
+      .insert({ ride_id: rideId, user_id: userId });
+    if (error) setMessage(error.message); else load();
+  }
+
+  async function handleLeave() {
+    const { error } = await supabase.from("ride_members")
+      .delete().eq("ride_id", rideId).eq("user_id", userId);
+    if (error) setMessage(error.message); else load();
+  }
+
+  if (!ride) return <main style={{ padding: 40 }}><p>Loading...</p></main>;
+
+  const isHost = ride.host_id === userId;
+  const isMember = members.some((m) => m.user_id === userId);
+  const people = members.length + 1;
+  const split = ride.type === "request" && ride.estimated_total
+    ? (ride.estimated_total / people).toFixed(2) : null;
+
+  return (
+    <main style={{ padding: 40, fontFamily: "sans-serif" }}>
+      <h1>{ride.from_place} to {ride.to_place}</h1>
+      <p>{ride.type === "offer" ? "Driver offer" : "Uber-share request"}</p>
+      <p>When: {new Date(ride.depart_at).toLocaleString()}</p>
+      <p>Host: {ride.profiles?.name ?? "Berkeley student"}</p>
+      <p>Meeting point: {ride.meeting_point}</p>
+      <p>Notes: {ride.notes}</p>
+      {split && <p><strong>${split} each</strong> ({people} people splitting ${ride.estimated_total})</p>}
+      {ride.type === "offer" && <p><strong>${ride.price_per_seat} per seat</strong></p>}
+      <h2>Joined ({members.length})</h2>
+      {members.map((m) => <p key={m.user_id}>{m.profiles?.name ?? "Berkeley student"}</p>)}
+      {!isHost && !isMember && <button onClick={handleJoin}>Join this ride</button>}
+      {!isHost && isMember && <button onClick={handleLeave}>Leave ride</button>}
+      {isHost && <p>This is your ride.</p>}
+      <p>{message}</p>
+      <p><a href="/rides">All rides</a></p>
+    </main>
+  );
+}

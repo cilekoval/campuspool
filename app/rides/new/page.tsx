@@ -1,0 +1,58 @@
+"use client";
+
+import { useState } from "react";
+import { supabase } from "@/lib/supabase/client";
+
+export default function NewRidePage() {
+  const [type, setType] = useState("request");
+  const [fromPlace, setFromPlace] = useState("");
+  const [toPlace, setToPlace] = useState("");
+  const [departAt, setDepartAt] = useState("");
+  const [seats, setSeats] = useState("4");
+  const [price, setPrice] = useState("");
+  const [meetingPoint, setMeetingPoint] = useState("");
+  const [notes, setNotes] = useState("");
+  const [message, setMessage] = useState("");
+
+  async function handlePost() {
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) { window.location.href = "/login"; return; }
+
+    const { data: ride, error } = await supabase.from("rides").insert({
+      host_id: data.user.id,
+      type,
+      from_place: fromPlace,
+      to_place: toPlace,
+      depart_at: new Date(departAt).toISOString(),
+      seats_total: Number(seats),
+      price_per_seat: type === "offer" ? Number(price) : null,
+      estimated_total: type === "request" ? Number(price) : null,
+      meeting_point: meetingPoint,
+      notes,
+    }).select().single();
+
+    if (error) { setMessage(error.message); return; }
+    window.location.href = "/rides/" + ride.id;
+  }
+
+  return (
+    <main style={{ padding: 40, fontFamily: "sans-serif" }}>
+      <h1>Post a ride</h1>
+      <select value={type} onChange={(e) => setType(e.target.value)}>
+        <option value="request">Request: Uber together, split cost</option>
+        <option value="offer">Offer: I have a car</option>
+      </select>
+      <br /><br />
+      <input placeholder="From, e.g. Unit 1" value={fromPlace} onChange={(e) => setFromPlace(e.target.value)} /><br /><br />
+      <input placeholder="To, e.g. SFO" value={toPlace} onChange={(e) => setToPlace(e.target.value)} /><br /><br />
+      <input type="datetime-local" value={departAt} onChange={(e) => setDepartAt(e.target.value)} /><br /><br />
+      <input placeholder="Seats total" value={seats} onChange={(e) => setSeats(e.target.value)} /><br /><br />
+      <input placeholder={type === "offer" ? "Price per seat $" : "Estimated Uber total $"}
+        value={price} onChange={(e) => setPrice(e.target.value)} /><br /><br />
+      <input placeholder="Meeting point" value={meetingPoint} onChange={(e) => setMeetingPoint(e.target.value)} /><br /><br />
+      <input placeholder="Notes" value={notes} onChange={(e) => setNotes(e.target.value)} /><br /><br />
+      <button onClick={handlePost}>Post ride</button>
+      <p>{message}</p>
+    </main>
+  );
+}
