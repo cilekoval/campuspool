@@ -39,6 +39,13 @@ export default function RideDetailPage() {
     if (error) setMessage(error.message); else load();
   }
 
+  async function handleCancel() {
+  const { error } = await supabase.from("rides")
+    .update({ status: "cancelled" }).eq("id", rideId);
+  if (error) setMessage(error.message);
+  else window.location.href = "/rides";
+  }
+
   if (!ride) return <main style={{ padding: 40 }}><p>Loading...</p></main>;
 
   const isHost = ride.host_id === userId;
@@ -52,16 +59,18 @@ export default function RideDetailPage() {
       <h1>{ride.from_place} to {ride.to_place}</h1>
       <p>{ride.type === "offer" ? "Driver offer" : "Uber-share request"}</p>
       <p>When: {new Date(ride.depart_at).toLocaleString()}</p>
-      <p>Host: {ride.profiles?.name ?? "Berkeley student"}</p>
+      <p>Host: <a href={"/users/" + ride.host_id}>{ride.profiles?.name ?? "Berkeley student"}</a></p>
       <p>Meeting point: {ride.meeting_point}</p>
       <p>Notes: {ride.notes}</p>
+      <p><a href={"/rides/" + ride.id + "/chat"}>Open ride chat</a></p>
+      <p><a href={"/rides/" + ride.id + "/rate"}>Rate this ride</a></p>
       {split && <p><strong>${split} each</strong> ({people} people splitting ${ride.estimated_total})</p>}
       {ride.type === "offer" && <p><strong>${ride.price_per_seat} per seat</strong></p>}
       <h2>Joined ({members.length})</h2>
-      {members.map((m) => <p key={m.user_id}>{m.profiles?.name ?? "Berkeley student"}</p>)}
+      {members.map((m) => <p key={m.user_id}><a href={"/users/" + m.user_id}>{m.profiles?.name ?? "Berkeley student"}</a></p>)}
       {!isHost && !isMember && <button onClick={handleJoin}>Join this ride</button>}
       {!isHost && isMember && <button onClick={handleLeave}>Leave ride</button>}
-      {isHost && <p>This is your ride.</p>}
+      {isHost && <p>This is your ride. <button onClick={handleCancel}>Cancel ride</button></p>}
       <p>{message}</p>
       <p><a href="/rides">All rides</a></p>
     </main>
