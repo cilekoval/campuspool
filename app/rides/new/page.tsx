@@ -11,7 +11,7 @@ export default function NewRidePage() {
   const [departAt, setDepartAt] = useState("");
   const [departLatestAt, setDepartLatestAt] = useState("");
   const [flexible, setFlexible] = useState(false);
-  const [seats, setSeats] = useState("4");
+  const [seats, setSeats] = useState("");
   const [price, setPrice] = useState("");
   const [meetingPoint, setMeetingPoint] = useState("");
   const [luggageSpace, setLuggageSpace] = useState("");
@@ -47,7 +47,7 @@ export default function NewRidePage() {
       to_place: toPlace,
       depart_at: new Date(departAt).toISOString(),
       depart_latest_at: flexible ? new Date(departLatestAt).toISOString() : null,
-      seats_total: Number(seats),
+      seats_total: Number(seats) || 4,
       price_per_seat: type === "offer" ? Number(price) : null,
       estimated_total: type === "request" ? Number(price) : null,
       meeting_point: meetingPoint,
@@ -105,7 +105,9 @@ export default function NewRidePage() {
         </>
       )}
       <br /><br />
-      <input placeholder="Seats total" value={seats} onChange={(e) => setSeats(e.target.value)} /><br /><br />
+      <label>Seats total<br />
+        <input placeholder="e.g. 4" value={seats} onChange={(e) => setSeats(e.target.value)} />
+      </label><br /><br />
       <input placeholder={type === "offer" ? "Price per seat $" : "Estimated Uber total $"}
         value={price} onChange={(e) => setPrice(e.target.value)} /><br /><br />
       <input placeholder="Pickup spot / meeting point" value={meetingPoint} onChange={(e) => setMeetingPoint(e.target.value)} /><br /><br />
