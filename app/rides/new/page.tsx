@@ -1,13 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { supabase } from "@/lib/supabase/client";
+
+const PlacePicker = dynamic(() => import("@/components/PlacePicker"), { ssr: false });
 
 export default function NewRidePage() {
   const [type, setType] = useState("request");
   const [lookingFor, setLookingFor] = useState("driver");
   const [fromPlace, setFromPlace] = useState("");
   const [toPlace, setToPlace] = useState("");
+  const [fromLat, setFromLat] = useState<number | null>(null);
+  const [fromLng, setFromLng] = useState<number | null>(null);
+  const [toLat, setToLat] = useState<number | null>(null);
+  const [toLng, setToLng] = useState<number | null>(null);
   const [departAt, setDepartAt] = useState("");
   const [departLatestAt, setDepartLatestAt] = useState("");
   const [flexible, setFlexible] = useState(false);
@@ -30,6 +37,7 @@ export default function NewRidePage() {
   }, []);
 
   async function handlePost() {
+    if (!fromPlace || !toPlace) { setMessage("Pick or type From and To."); return; }
     if (!departAt) { setMessage("Pick a departure date and time."); return; }
     if (flexible && !departLatestAt) { setMessage("Pick the latest time in your range."); return; }
     if (flexible && new Date(departLatestAt) <= new Date(departAt)) {
@@ -45,6 +53,10 @@ export default function NewRidePage() {
       looking_for: type === "request" ? lookingFor : null,
       from_place: fromPlace,
       to_place: toPlace,
+      from_lat: fromLat,
+      from_lng: fromLng,
+      to_lat: toLat,
+      to_lng: toLng,
       depart_at: new Date(departAt).toISOString(),
       depart_latest_at: flexible ? new Date(departLatestAt).toISOString() : null,
       seats_total: Number(seats) || 4,
@@ -63,7 +75,7 @@ export default function NewRidePage() {
   }
 
   return (
-    <main style={{ padding: 40, fontFamily: "sans-serif" }}>
+    <main style={{ padding: 40, fontFamily: "sans-serif", maxWidth: 800, margin: "0 auto" }}>
       <h1>{type === "offer" ? "Offer seats in your car" : "Post a ride request"}</h1>
       <select value={type} onChange={(e) => setType(e.target.value)}>
         <option value="request">Request: I need a ride</option>
@@ -83,9 +95,28 @@ export default function NewRidePage() {
           </label>
         </>
       )}
+
+      <PlacePicker
+        label="From"
+        pinColor="#1a9850"
+        onPick={(name, lat, lng) => { setFromPlace(name); setFromLat(lat); setFromLng(lng); }}
+      />
+      <br />
+      <input placeholder="From, e.g. Unit 1" value={fromPlace}
+        onChange={(e) => { setFromPlace(e.target.value); setFromLat(null); setFromLng(null); }}
+        style={{ width: "100%" }} />
       <br /><br />
-      <input placeholder="From, e.g. Unit 1" value={fromPlace} onChange={(e) => setFromPlace(e.target.value)} /><br /><br />
-      <input placeholder="To, e.g. SFO" value={toPlace} onChange={(e) => setToPlace(e.target.value)} /><br /><br />
+
+      <PlacePicker
+        label="To"
+        pinColor="#d73027"
+        onPick={(name, lat, lng) => { setToPlace(name); setToLat(lat); setToLng(lng); }}
+      />
+      <br />
+      <input placeholder="To, e.g. SFO" value={toPlace}
+        onChange={(e) => { setToPlace(e.target.value); setToLat(null); setToLng(null); }}
+        style={{ width: "100%" }} />
+      <br /><br />
 
       <h2>When?</h2>
       <label>

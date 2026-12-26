@@ -125,7 +125,7 @@ export default function RideDetailPage() {
           : "Refund window has closed for this ride."}
       </p>
 
-      <RideMap fromPlace={ride.from_place} toPlace={ride.to_place} />
+      <RideMap fromPlace={ride.from_place} toPlace={ride.to_place} fromLat={ride.from_lat} fromLng={ride.from_lng} toLat={ride.to_lat} toLng={ride.to_lng} />
 
       <p><a href={"/rides/" + ride.id + "/chat"}>Open ride chat</a></p>
       <p><a href={"/rides/" + ride.id + "/rate"}>Rate this ride</a></p>
