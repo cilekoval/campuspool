@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
+import RideMap from "@/components/RideMap";
 
 export default function RideDetailPage() {
   const [ride, setRide] = useState<any>(null);
@@ -62,6 +63,7 @@ export default function RideDetailPage() {
       <p>Host: <a href={"/users/" + ride.host_id}>{ride.profiles?.name ?? "Berkeley student"}</a></p>
       <p>Meeting point: {ride.meeting_point}</p>
       <p>Notes: {ride.notes}</p>
+      <RideMap fromPlace={ride.from_place} toPlace={ride.to_place} />
       <p><a href={"/rides/" + ride.id + "/chat"}>Open ride chat</a></p>
       <p><a href={"/rides/" + ride.id + "/rate"}>Rate this ride</a></p>
       {split && <p><strong>${split} each</strong> ({people} people splitting ${ride.estimated_total})</p>}
