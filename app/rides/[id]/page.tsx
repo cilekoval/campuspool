@@ -63,6 +63,17 @@ export default function RideDetailPage() {
       <p>Host: <a href={"/users/" + ride.host_id}>{ride.profiles?.name ?? "Berkeley student"}</a></p>
       <p>Meeting point: {ride.meeting_point}</p>
       <p>Notes: {ride.notes}</p>
+      <p>
+  Cancellation: cancel at least {ride.cancel_hours ?? 24} hours before
+  departure for {ride.refund_percent ?? 100}% refund. Later = no refund.
+</p>
+<p>
+  {new Date(ride.depart_at).getTime() - Date.now() >
+    (ride.cancel_hours ?? 24) * 60 * 60 * 1000
+    ? "You are still inside the refund window."
+    : "Refund window has closed for this ride."}
+</p>
+
       <RideMap fromPlace={ride.from_place} toPlace={ride.to_place} />
       <p><a href={"/rides/" + ride.id + "/chat"}>Open ride chat</a></p>
       <p><a href={"/rides/" + ride.id + "/rate"}>Rate this ride</a></p>

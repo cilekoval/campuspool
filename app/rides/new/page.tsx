@@ -12,6 +12,8 @@ export default function NewRidePage() {
   const [price, setPrice] = useState("");
   const [meetingPoint, setMeetingPoint] = useState("");
   const [notes, setNotes] = useState("");
+  const [cancelHours, setCancelHours] = useState("24");
+  const [refundPercent, setRefundPercent] = useState("100");
   const [message, setMessage] = useState("");
 
   async function handlePost() {
@@ -29,6 +31,8 @@ export default function NewRidePage() {
       estimated_total: type === "request" ? Number(price) : null,
       meeting_point: meetingPoint,
       notes,
+      cancel_hours: Number(cancelHours),
+      refund_percent: Number(refundPercent),
     }).select().single();
 
     if (error) { setMessage(error.message); return; }
@@ -51,6 +55,26 @@ export default function NewRidePage() {
         value={price} onChange={(e) => setPrice(e.target.value)} /><br /><br />
       <input placeholder="Meeting point" value={meetingPoint} onChange={(e) => setMeetingPoint(e.target.value)} /><br /><br />
       <input placeholder="Notes" value={notes} onChange={(e) => setNotes(e.target.value)} /><br /><br />
+
+      <h2>Cancellation policy</h2>
+      <p>
+        Riders who cancel at least{" "}
+        <select value={cancelHours} onChange={(e) => setCancelHours(e.target.value)}>
+          <option value="2">2 hours</option>
+          <option value="6">6 hours</option>
+          <option value="12">12 hours</option>
+          <option value="24">24 hours</option>
+          <option value="48">48 hours</option>
+        </select>{" "}
+        before departure get{" "}
+        <select value={refundPercent} onChange={(e) => setRefundPercent(e.target.value)}>
+          <option value="100">100% refund</option>
+          <option value="50">50% refund</option>
+          <option value="0">no refund</option>
+        </select>.
+        Later cancellations and no-shows get no refund.
+      </p>
+
       <button onClick={handlePost}>Post ride</button>
       <p>{message}</p>
     </main>
