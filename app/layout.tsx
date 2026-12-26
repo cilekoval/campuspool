@@ -14,7 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body style={{ paddingBottom: 60 }}>
+      <body>
         <Nav />
         {children}
       </body>

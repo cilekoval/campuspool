@@ -75,101 +75,108 @@ export default function NewRidePage() {
   }
 
   return (
-    <main style={{ padding: 40, fontFamily: "sans-serif", maxWidth: 800, margin: "0 auto" }}>
+    <main className="page">
       <h1>{type === "offer" ? "Offer seats in your car" : "Post a ride request"}</h1>
-      <select value={type} onChange={(e) => setType(e.target.value)}>
-        <option value="request">Request: I need a ride</option>
-        <option value="offer">Offer: I have a car</option>
-      </select>
 
-      {type === "request" && (
-        <>
-          <br /><br />
-          <label>
-            I am looking for{" "}
+      <div className="card">
+        <label className="field" style={{ marginTop: 0 }}>I am
+          <select value={type} onChange={(e) => setType(e.target.value)}>
+            <option value="request">Looking for a ride</option>
+            <option value="offer">Offering seats in my car</option>
+          </select>
+        </label>
+        {type === "request" && (
+          <label className="field">I am looking for
             <select value={lookingFor} onChange={(e) => setLookingFor(e.target.value)}>
               <option value="driver">someone with a car going this route</option>
               <option value="uber">people to share an Uber</option>
               <option value="either">either, driver or Uber group</option>
             </select>
           </label>
-        </>
-      )}
+        )}
+      </div>
 
-      <PlacePicker
-        label="From"
-        pinColor="#1a9850"
-        onPick={(name, lat, lng) => { setFromPlace(name); setFromLat(lat); setFromLng(lng); }}
-      />
-      <br />
-      <input placeholder="From, e.g. Unit 1" value={fromPlace}
-        onChange={(e) => { setFromPlace(e.target.value); setFromLat(null); setFromLng(null); }}
-        style={{ width: "100%" }} />
-      <br /><br />
+      <div className="card">
+        <PlacePicker
+          label="From"
+          pinColor="#1a9850"
+          onPick={(name, lat, lng) => { setFromPlace(name); setFromLat(lat); setFromLng(lng); }}
+        />
+        <label className="field">From
+          <input placeholder="e.g. Unit 1" value={fromPlace}
+            onChange={(e) => { setFromPlace(e.target.value); setFromLat(null); setFromLng(null); }} />
+        </label>
+        <div style={{ height: 18 }} />
+        <PlacePicker
+          label="To"
+          pinColor="#d73027"
+          onPick={(name, lat, lng) => { setToPlace(name); setToLat(lat); setToLng(lng); }}
+        />
+        <label className="field">To
+          <input placeholder="e.g. SFO" value={toPlace}
+            onChange={(e) => { setToPlace(e.target.value); setToLat(null); setToLng(null); }} />
+        </label>
+      </div>
 
-      <PlacePicker
-        label="To"
-        pinColor="#d73027"
-        onPick={(name, lat, lng) => { setToPlace(name); setToLat(lat); setToLng(lng); }}
-      />
-      <br />
-      <input placeholder="To, e.g. SFO" value={toPlace}
-        onChange={(e) => { setToPlace(e.target.value); setToLat(null); setToLng(null); }}
-        style={{ width: "100%" }} />
-      <br /><br />
-
-      <h2>When?</h2>
-      <label>
-        <input type="checkbox" checked={flexible} onChange={(e) => setFlexible(e.target.checked)} />
-        {" "}I am flexible, use a time range
-      </label>
-      <br /><br />
-      <label>{flexible ? "Earliest departure" : "Departure"}<br />
-        <input type="datetime-local" value={departAt} onChange={(e) => setDepartAt(e.target.value)} />
-      </label>
-      {flexible && (
-        <>
-          <br /><br />
-          <label>Latest departure<br />
+      <div className="card">
+        <h2 style={{ marginTop: 0 }}>When?</h2>
+        <label>
+          <input type="checkbox" checked={flexible} onChange={(e) => setFlexible(e.target.checked)} />
+          I am flexible, use a time range
+        </label>
+        <label className="field">{flexible ? "Earliest departure" : "Departure"}
+          <input type="datetime-local" value={departAt} onChange={(e) => setDepartAt(e.target.value)} />
+        </label>
+        {flexible && (
+          <label className="field">Latest departure
             <input type="datetime-local" value={departLatestAt} onChange={(e) => setDepartLatestAt(e.target.value)} />
           </label>
-        </>
-      )}
-      <br /><br />
-      <label>Seats total<br />
-        <input placeholder="e.g. 4" value={seats} onChange={(e) => setSeats(e.target.value)} />
-      </label><br /><br />
-      <input placeholder={type === "offer" ? "Price per seat $" : "Estimated Uber total $"}
-        value={price} onChange={(e) => setPrice(e.target.value)} /><br /><br />
-      <input placeholder="Pickup spot / meeting point" value={meetingPoint} onChange={(e) => setMeetingPoint(e.target.value)} /><br /><br />
-      <input placeholder="Luggage space, e.g. 2 large suitcases" value={luggageSpace} onChange={(e) => setLuggageSpace(e.target.value)} /><br /><br />
-      <input placeholder="Notes" value={notes} onChange={(e) => setNotes(e.target.value)} /><br /><br />
+        )}
+        <label className="field">Seats total
+          <input placeholder="e.g. 4" value={seats} onChange={(e) => setSeats(e.target.value)} />
+        </label>
+        <label className="field">{type === "offer" ? "Price per seat ($)" : "Estimated Uber total ($)"}
+          <input placeholder="e.g. 70" value={price} onChange={(e) => setPrice(e.target.value)} />
+        </label>
+        <label className="field">Pickup spot / meeting point
+          <input placeholder="e.g. Unit 1 front entrance" value={meetingPoint} onChange={(e) => setMeetingPoint(e.target.value)} />
+        </label>
+        <label className="field">Luggage space
+          <input placeholder="e.g. 2 large suitcases" value={luggageSpace} onChange={(e) => setLuggageSpace(e.target.value)} />
+        </label>
+        <label className="field">Notes
+          <input placeholder="Anything riders should know" value={notes} onChange={(e) => setNotes(e.target.value)} />
+        </label>
+      </div>
 
-      <h2>Cancellation policy</h2>
-      <p>
-        Riders who cancel at least{" "}
-        <select value={cancelHours} onChange={(e) => setCancelHours(e.target.value)}>
-          <option value="2">2 hours</option>
-          <option value="6">6 hours</option>
-          <option value="12">12 hours</option>
-          <option value="24">24 hours</option>
-          <option value="48">48 hours</option>
-        </select>{" "}
-        before departure get{" "}
-        <select value={refundPercent} onChange={(e) => setRefundPercent(e.target.value)}>
-          <option value="100">100% refund</option>
-          <option value="50">50% refund</option>
-          <option value="0">no refund</option>
-        </select>.
+      <div className="card">
+        <h2 style={{ marginTop: 0 }}>Cancellation policy</h2>
+        <p>
+          Riders who cancel at least{" "}
+          <select value={cancelHours} onChange={(e) => setCancelHours(e.target.value)} style={{ width: "auto", display: "inline-block" }}>
+            <option value="2">2 hours</option>
+            <option value="6">6 hours</option>
+            <option value="12">12 hours</option>
+            <option value="24">24 hours</option>
+            <option value="48">48 hours</option>
+          </select>{" "}
+          before departure get{" "}
+          <select value={refundPercent} onChange={(e) => setRefundPercent(e.target.value)} style={{ width: "auto", display: "inline-block" }}>
+            <option value="100">100% refund</option>
+            <option value="50">50% refund</option>
+            <option value="0">no refund</option>
+          </select>.
+        </p>
+        <label>
+          <input type="checkbox" checked={sharePhone} onChange={(e) => setSharePhone(e.target.checked)} />
+          Share my phone number with people who join this ride
+        </label>
+      </div>
+
+      <p style={{ marginTop: 20 }}>
+        <button className="btn btn-gold btn-block" onClick={handlePost}>Post ride</button>
       </p>
-
-      <label>
-        <input type="checkbox" checked={sharePhone} onChange={(e) => setSharePhone(e.target.checked)} />
-        {" "}Share my phone number with people who join this ride
-      </label>
-      <br /><br />
-      <button onClick={handlePost}>Post ride</button>
-      <p>{message}</p>
+      {message && <p className="toast error">{message}</p>}
     </main>
   );
 }

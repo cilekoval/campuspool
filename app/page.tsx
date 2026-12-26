@@ -18,35 +18,44 @@ export default function HomePage() {
   }
 
   return (
-    <main style={{ padding: 40, fontFamily: "sans-serif", maxWidth: 800, margin: "0 auto" }}>
-      <h1>CampusPool</h1>
-      <p>Berkeley students sharing rides and splitting Ubers.</p>
-      {email ? (
-        <p>Logged in as {email} <button onClick={handleLogout}>Log out</button></p>
-      ) : (
-        <p><a href="/login">Log in</a> or <a href="/signup">sign up</a> with your Berkeley email.</p>
-      )}
+    <main className="page">
+      <div className="hero">
+        <h1>CampusPool</h1>
+        <p>Berkeley students sharing rides and splitting Ubers.</p>
+        {email ? (
+          <p style={{ marginTop: 12 }}>
+            Logged in as {email}{" "}
+            <button className="btn btn-gold" onClick={handleLogout} style={{ padding: "6px 14px", fontSize: 14 }}>
+              Log out
+            </button>
+          </p>
+        ) : (
+          <p style={{ marginTop: 14 }}>
+            <a href="/login" className="btn btn-gold">Log in</a>{" "}
+            <a href="/signup" className="btn btn-ghost">Sign up with Berkeley email</a>
+          </p>
+        )}
+      </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16, marginTop: 24 }}>
-        <a href="/rides/new?type=request" style={{ border: "2px solid #003262", borderRadius: 12, padding: 20, textDecoration: "none", color: "inherit" }}>
-          <strong style={{ fontSize: 20 }}>I need a ride</strong>
+      <div className="grid2">
+        <a href="/rides/new?type=request" className="choice">
+          <strong>I need a ride</strong>
           <p>Find someone with a car, or split an Uber.</p>
         </a>
-        <a href="/rides/new?type=offer" style={{ border: "2px solid #FDB515", borderRadius: 12, padding: 20, textDecoration: "none", color: "inherit" }}>
-          <strong style={{ fontSize: 20 }}>I have a car</strong>
+        <a href="/rides/new?type=offer" className="choice">
+          <strong>I have a car</strong>
           <p>Offer seats on your route and set a price.</p>
         </a>
-        <a href="/calendar" style={{ border: "1px solid #ccc", borderRadius: 12, padding: 20, textDecoration: "none", color: "inherit" }}>
-          <strong style={{ fontSize: 20 }}>Ride calendar</strong>
+        <a href="/calendar" className="choice">
+          <strong>Ride calendar</strong>
           <p>See rides by day and time.</p>
         </a>
       </div>
 
-      <h2 style={{ marginTop: 32 }}>Leaving campus for</h2>
+      <h2>Leaving campus for</h2>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
         {ROUTES.map((to) => (
-          <a key={to} href={"/rides?to=" + encodeURIComponent(to)}
-            style={{ border: "1px solid #003262", borderRadius: 999, padding: "8px 16px", textDecoration: "none" }}>
+          <a key={to} href={"/rides?to=" + encodeURIComponent(to)} className="pill">
             {to}
           </a>
         ))}
