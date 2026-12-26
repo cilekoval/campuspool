@@ -21,6 +21,7 @@ return (
 <a href="/my-trips">My trips</a>
 <a href="/notifications">Notifications</a>
 <a href="/profile">Profile</a>
+<a href="/safety">Safety</a>
 <a href="/login">Log in</a>
 </nav>
 {children}
