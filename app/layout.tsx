@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import Nav from "@/components/Nav";
 
 export const metadata: Metadata = {
   title: "CampusPool",
@@ -13,18 +14,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>
-        <nav style={{ display: "flex", gap: 16, padding: 16, borderBottom: "1px solid #ddd", fontFamily: "sans-serif", flexWrap: "wrap" }}>
-          <a href="/"><strong>CampusPool</strong></a>
-          <a href="/rides">Rides</a>
-          <a href="/calendar">Calendar</a>
-          <a href="/rides/new">Post a ride</a>
-          <a href="/my-trips">My trips</a>
-          <a href="/notifications">Notifications</a>
-          <a href="/profile">Profile</a>
-          <a href="/safety">Safety</a>
-          <a href="/login">Log in</a>
-        </nav>
+      <body style={{ paddingBottom: 60 }}>
+        <Nav />
         {children}
       </body>
     </html>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 
 export default function NewRidePage() {
@@ -14,11 +14,20 @@ export default function NewRidePage() {
   const [seats, setSeats] = useState("4");
   const [price, setPrice] = useState("");
   const [meetingPoint, setMeetingPoint] = useState("");
+  const [luggageSpace, setLuggageSpace] = useState("");
   const [notes, setNotes] = useState("");
   const [cancelHours, setCancelHours] = useState("24");
   const [refundPercent, setRefundPercent] = useState("100");
   const [sharePhone, setSharePhone] = useState(false);
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("type") === "offer") setType("offer");
+    if (params.get("type") === "request") setType("request");
+    if (params.get("to")) setToPlace(params.get("to") ?? "");
+    if (params.get("date")) setDepartAt(params.get("date") + "T12:00");
+  }, []);
 
   async function handlePost() {
     if (!departAt) { setMessage("Pick a departure date and time."); return; }
@@ -42,6 +51,7 @@ export default function NewRidePage() {
       price_per_seat: type === "offer" ? Number(price) : null,
       estimated_total: type === "request" ? Number(price) : null,
       meeting_point: meetingPoint,
+      luggage_space: luggageSpace,
       notes,
       cancel_hours: Number(cancelHours),
       refund_percent: Number(refundPercent),
@@ -54,7 +64,7 @@ export default function NewRidePage() {
 
   return (
     <main style={{ padding: 40, fontFamily: "sans-serif" }}>
-      <h1>Post a ride</h1>
+      <h1>{type === "offer" ? "Offer seats in your car" : "Post a ride request"}</h1>
       <select value={type} onChange={(e) => setType(e.target.value)}>
         <option value="request">Request: I need a ride</option>
         <option value="offer">Offer: I have a car</option>
@@ -92,14 +102,14 @@ export default function NewRidePage() {
           <label>Latest departure<br />
             <input type="datetime-local" value={departLatestAt} onChange={(e) => setDepartLatestAt(e.target.value)} />
           </label>
-          <p style={{ color: "#555" }}>Example: any time Friday 2:00 PM to 6:00 PM.</p>
         </>
       )}
       <br /><br />
       <input placeholder="Seats total" value={seats} onChange={(e) => setSeats(e.target.value)} /><br /><br />
       <input placeholder={type === "offer" ? "Price per seat $" : "Estimated Uber total $"}
         value={price} onChange={(e) => setPrice(e.target.value)} /><br /><br />
-      <input placeholder="Meeting point" value={meetingPoint} onChange={(e) => setMeetingPoint(e.target.value)} /><br /><br />
+      <input placeholder="Pickup spot / meeting point" value={meetingPoint} onChange={(e) => setMeetingPoint(e.target.value)} /><br /><br />
+      <input placeholder="Luggage space, e.g. 2 large suitcases" value={luggageSpace} onChange={(e) => setLuggageSpace(e.target.value)} /><br /><br />
       <input placeholder="Notes" value={notes} onChange={(e) => setNotes(e.target.value)} /><br /><br />
 
       <h2>Cancellation policy</h2>
@@ -118,7 +128,6 @@ export default function NewRidePage() {
           <option value="50">50% refund</option>
           <option value="0">no refund</option>
         </select>.
-        Later cancellations and no-shows get no refund.
       </p>
 
       <label>
