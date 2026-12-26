@@ -55,6 +55,14 @@ export default function UserProfilePage() {
       <p>Interests: {profile.interests}</p>
       <p>Likes talking about: {profile.talk_topics}</p>
       <p>Usual routes: {profile.usual_routes}</p>
+      {profile.avatar_url && (
+  <img src={profile.avatar_url} alt="Profile"
+    style={{ width: 120, height: 120, borderRadius: "50%", objectFit: "cover" }} />
+)}
+{profile.pronouns && <p>{profile.pronouns}</p>}
+{profile.instagram && <p>Instagram: @{profile.instagram.replace("@", "")}</p>}
+{profile.snapchat && <p>Snapchat: {profile.snapchat}</p>}
+{profile.linkedin && <p><a href={profile.linkedin}>LinkedIn</a></p>}
       <h2>Safety</h2>
       <input placeholder="Reason for report" value={reason}
         onChange={(e) => setReason(e.target.value)} />

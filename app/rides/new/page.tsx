@@ -8,15 +8,24 @@ export default function NewRidePage() {
   const [fromPlace, setFromPlace] = useState("");
   const [toPlace, setToPlace] = useState("");
   const [departAt, setDepartAt] = useState("");
+  const [departLatestAt, setDepartLatestAt] = useState("");
+  const [flexible, setFlexible] = useState(false);
   const [seats, setSeats] = useState("4");
   const [price, setPrice] = useState("");
   const [meetingPoint, setMeetingPoint] = useState("");
   const [notes, setNotes] = useState("");
   const [cancelHours, setCancelHours] = useState("24");
   const [refundPercent, setRefundPercent] = useState("100");
+  const [sharePhone, setSharePhone] = useState(false);
   const [message, setMessage] = useState("");
 
   async function handlePost() {
+    if (!departAt) { setMessage("Pick a departure date and time."); return; }
+    if (flexible && !departLatestAt) { setMessage("Pick the latest time in your range."); return; }
+    if (flexible && new Date(departLatestAt) <= new Date(departAt)) {
+      setMessage("Latest time must be after earliest time.");
+      return;
+    }
     const { data } = await supabase.auth.getUser();
     if (!data.user) { window.location.href = "/login"; return; }
 
@@ -26,6 +35,7 @@ export default function NewRidePage() {
       from_place: fromPlace,
       to_place: toPlace,
       depart_at: new Date(departAt).toISOString(),
+      depart_latest_at: flexible ? new Date(departLatestAt).toISOString() : null,
       seats_total: Number(seats),
       price_per_seat: type === "offer" ? Number(price) : null,
       estimated_total: type === "request" ? Number(price) : null,
@@ -33,6 +43,7 @@ export default function NewRidePage() {
       notes,
       cancel_hours: Number(cancelHours),
       refund_percent: Number(refundPercent),
+      share_phone: sharePhone,
     }).select().single();
 
     if (error) { setMessage(error.message); return; }
@@ -49,7 +60,26 @@ export default function NewRidePage() {
       <br /><br />
       <input placeholder="From, e.g. Unit 1" value={fromPlace} onChange={(e) => setFromPlace(e.target.value)} /><br /><br />
       <input placeholder="To, e.g. SFO" value={toPlace} onChange={(e) => setToPlace(e.target.value)} /><br /><br />
-      <input type="datetime-local" value={departAt} onChange={(e) => setDepartAt(e.target.value)} /><br /><br />
+
+      <h2>When?</h2>
+      <label>
+        <input type="checkbox" checked={flexible} onChange={(e) => setFlexible(e.target.checked)} />
+        {" "}I am flexible, use a time range
+      </label>
+      <br /><br />
+      <label>{flexible ? "Earliest departure" : "Departure"}<br />
+        <input type="datetime-local" value={departAt} onChange={(e) => setDepartAt(e.target.value)} />
+      </label>
+      {flexible && (
+        <>
+          <br /><br />
+          <label>Latest departure<br />
+            <input type="datetime-local" value={departLatestAt} onChange={(e) => setDepartLatestAt(e.target.value)} />
+          </label>
+          <p style={{ color: "#555" }}>Example: any time Friday 2:00 PM to 6:00 PM.</p>
+        </>
+      )}
+      <br /><br />
       <input placeholder="Seats total" value={seats} onChange={(e) => setSeats(e.target.value)} /><br /><br />
       <input placeholder={type === "offer" ? "Price per seat $" : "Estimated Uber total $"}
         value={price} onChange={(e) => setPrice(e.target.value)} /><br /><br />
@@ -72,9 +102,13 @@ export default function NewRidePage() {
           <option value="50">50% refund</option>
           <option value="0">no refund</option>
         </select>.
-        Later cancellations and no-shows get no refund.
       </p>
 
+      <label>
+        <input type="checkbox" checked={sharePhone} onChange={(e) => setSharePhone(e.target.checked)} />
+        {" "}Share my phone number with people who join this ride
+      </label>
+      <br /><br />
       <button onClick={handlePost}>Post ride</button>
       <p>{message}</p>
     </main>
