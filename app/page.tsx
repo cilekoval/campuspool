@@ -1,5 +1,6 @@
 "use client";
 
+import InstallButton from "@/components/InstallButton";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 
@@ -36,6 +37,7 @@ export default function HomePage() {
           </p>
         )}
       </div>
+      <p style={{ marginTop: 14 }}><InstallButton /></p>
 
       <div className="grid2">
         <a href="/rides/new?type=request" className="choice">
