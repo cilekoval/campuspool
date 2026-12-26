@@ -7,6 +7,7 @@ import RideMap from "@/components/RideMap";
 export default function RideDetailPage() {
   const [ride, setRide] = useState<any>(null);
   const [members, setMembers] = useState<any[]>([]);
+  const [matches, setMatches] = useState<any[]>([]);
   const [userId, setUserId] = useState("");
   const [message, setMessage] = useState("");
   const [sharePhone, setSharePhone] = useState(false);
@@ -28,6 +29,34 @@ export default function RideDetailPage() {
       .from("ride_members").select("*, profiles!user_id(name, phone)")
       .eq("ride_id", rideId);
     setMembers(memberData ?? []);
+
+    if (rideData) {
+      const wantType = rideData.type === "request" ? "offer" : "request";
+      const dayStart = new Date(rideData.depart_at);
+      dayStart.setHours(0, 0, 0, 0);
+      const dayEnd = new Date(dayStart);
+      dayEnd.setDate(dayEnd.getDate() + 1);
+
+      const { data: matchData } = await supabase
+        .from("rides")
+        .select("*, profiles!host_id(name)")
+        .eq("status", "open")
+        .eq("type", wantType)
+        .neq("id", rideData.id)
+        .gte("depart_at", dayStart.toISOString())
+        .lt("depart_at", dayEnd.toISOString())
+        .order("depart_at", { ascending: true });
+
+      const fromWords = rideData.from_place.toLowerCase();
+      const toWords = rideData.to_place.toLowerCase();
+      const filtered = (matchData ?? []).filter((r) =>
+        r.from_place.toLowerCase().includes(fromWords) ||
+        r.to_place.toLowerCase().includes(toWords) ||
+        fromWords.includes(r.from_place.toLowerCase()) ||
+        toWords.includes(r.to_place.toLowerCase())
+      );
+      setMatches(filtered);
+    }
   }
 
   useEffect(() => { load(); }, []);
@@ -62,7 +91,15 @@ export default function RideDetailPage() {
   return (
     <main style={{ padding: 40, fontFamily: "sans-serif" }}>
       <h1>{ride.from_place} to {ride.to_place}</h1>
-      <p>{ride.type === "offer" ? "Driver offer" : "Uber-share request"}</p>
+      <p>
+        {ride.type === "offer"
+          ? "Driver offer"
+          : ride.looking_for === "driver"
+            ? "Looking for someone with a car going this route"
+            : ride.looking_for === "uber"
+              ? "Looking for people to share an Uber"
+              : "Uber-share request"}
+      </p>
       <p>When: {new Date(ride.depart_at).toLocaleString()}</p>
       {ride.depart_latest_at && (
         <p>
@@ -102,6 +139,21 @@ export default function RideDetailPage() {
           {m.share_phone && m.profiles?.phone ? " - " + m.profiles.phone : ""}
         </p>
       ))}
+
+      {matches.length > 0 && (
+        <>
+          <h2>{ride.type === "request" ? "Drivers going this way" : "People looking for a driver this way"}</h2>
+          {matches.map((r) => (
+            <p key={r.id}>
+              <a href={"/rides/" + r.id}>{r.from_place} to {r.to_place}</a>
+              {" - "}{new Date(r.depart_at).toLocaleString()}
+              {r.depart_latest_at ? " to " + new Date(r.depart_latest_at).toLocaleTimeString() : ""}
+              {" - "}{r.profiles?.name ?? "Berkeley student"}
+              {r.type === "offer" ? " - $" + r.price_per_seat + " per seat" : ""}
+            </p>
+          ))}
+        </>
+      )}
 
       {!isHost && !isMember && (
         <>

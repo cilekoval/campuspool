@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase/client";
 
 export default function NewRidePage() {
   const [type, setType] = useState("request");
+  const [lookingFor, setLookingFor] = useState("driver");
   const [fromPlace, setFromPlace] = useState("");
   const [toPlace, setToPlace] = useState("");
   const [departAt, setDepartAt] = useState("");
@@ -32,6 +33,7 @@ export default function NewRidePage() {
     const { data: ride, error } = await supabase.from("rides").insert({
       host_id: data.user.id,
       type,
+      looking_for: type === "request" ? lookingFor : null,
       from_place: fromPlace,
       to_place: toPlace,
       depart_at: new Date(departAt).toISOString(),
@@ -54,9 +56,23 @@ export default function NewRidePage() {
     <main style={{ padding: 40, fontFamily: "sans-serif" }}>
       <h1>Post a ride</h1>
       <select value={type} onChange={(e) => setType(e.target.value)}>
-        <option value="request">Request: Uber together, split cost</option>
+        <option value="request">Request: I need a ride</option>
         <option value="offer">Offer: I have a car</option>
       </select>
+
+      {type === "request" && (
+        <>
+          <br /><br />
+          <label>
+            I am looking for{" "}
+            <select value={lookingFor} onChange={(e) => setLookingFor(e.target.value)}>
+              <option value="driver">someone with a car going this route</option>
+              <option value="uber">people to share an Uber</option>
+              <option value="either">either, driver or Uber group</option>
+            </select>
+          </label>
+        </>
+      )}
       <br /><br />
       <input placeholder="From, e.g. Unit 1" value={fromPlace} onChange={(e) => setFromPlace(e.target.value)} /><br /><br />
       <input placeholder="To, e.g. SFO" value={toPlace} onChange={(e) => setToPlace(e.target.value)} /><br /><br />
@@ -102,6 +118,7 @@ export default function NewRidePage() {
           <option value="50">50% refund</option>
           <option value="0">no refund</option>
         </select>.
+        Later cancellations and no-shows get no refund.
       </p>
 
       <label>
