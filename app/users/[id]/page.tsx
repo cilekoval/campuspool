@@ -3,10 +3,17 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 
+function Stars({ value }: { value: number }) {
+  const full = Math.round(value);
+  return <span style={{ color: "#FDB515", letterSpacing: 2, fontSize: 20 }}>{"★".repeat(full)}{"☆".repeat(5 - full)}</span>;
+}
+
 export default function UserProfilePage() {
   const [userId, setUserId] = useState("");
   const [profile, setProfile] = useState<any>(null);
-  const [average, setAverage] = useState("");
+  const [average, setAverage] = useState(0);
+  const [ratingCount, setRatingCount] = useState(0);
+  const [reviews, setReviews] = useState<any[]>([]);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -17,13 +24,14 @@ export default function UserProfilePage() {
         .from("profiles").select("*").eq("id", id).single();
       setProfile(data);
       const { data: ratings } = await supabase
-        .from("ratings").select("stars").eq("ratee_id", id);
-      if (ratings && ratings.length > 0) {
-        const avg = ratings.reduce((sum, r) => sum + r.stars, 0) / ratings.length;
-        setAverage(avg.toFixed(1) + " stars (" + ratings.length + " ratings)");
-      } else {
-        setAverage("No ratings yet");
-      }
+        .from("ratings")
+        .select("*, profiles!rater_id(name)")
+        .eq("ratee_id", id)
+        .order("created_at", { ascending: false });
+      const list = ratings ?? [];
+      setRatingCount(list.length);
+      setAverage(list.length ? list.reduce((s: number, r: any) => s + r.stars, 0) / list.length : 0);
+      setReviews(list.filter((r: any) => r.comment));
     }
     load();
   }, []);
@@ -34,9 +42,7 @@ export default function UserProfilePage() {
     const reason = prompt("Why are you reporting this person?");
     if (!reason) return;
     const { error } = await supabase.from("reports").insert({
-      reporter_id: data.user.id,
-      reported_id: userId,
-      reason,
+      reporter_id: data.user.id, reported_id: userId, reason,
     });
     setMessage(error ? error.message : "Report sent. Thank you.");
   }
@@ -45,32 +51,56 @@ export default function UserProfilePage() {
     const { data } = await supabase.auth.getUser();
     if (!data.user) return;
     const { error } = await supabase.from("blocks").insert({
-      blocker_id: data.user.id,
-      blocked_id: userId,
+      blocker_id: data.user.id, blocked_id: userId,
     });
     setMessage(error ? error.message : "User blocked.");
   }
 
-  if (!profile) return <main style={{ padding: 40, fontFamily: "sans-serif" }}>Loading...</main>;
+  if (!profile) return <main className="page">Loading...</main>;
 
   return (
-    <main style={{ padding: 40, fontFamily: "sans-serif" }}>
-      {profile.avatar_url && (
-        <img src={profile.avatar_url} alt="Profile"
-          style={{ width: 120, height: 120, borderRadius: "50%", objectFit: "cover" }} />
+    <main className="page">
+      <div className="card" style={{ textAlign: "center" }}>
+        {profile.avatar_url && (
+          <img src={profile.avatar_url} alt="Profile" className="avatar avatar-lg" />
+        )}
+        <h1>{profile.name} {profile.pronouns ? "(" + profile.pronouns + ")" : ""}</h1>
+        <p><span className="badge">✓ Verified Berkeley student</span></p>
+        {ratingCount > 0 ? (
+          <p><Stars value={average} /> <strong>{average.toFixed(1)}</strong>
+            <span className="muted"> ({ratingCount} rating{ratingCount > 1 ? "s" : ""})</span></p>
+        ) : (
+          <p className="muted">No ratings yet</p>
+        )}
+        <p className="muted">{profile.year} · {profile.major}</p>
+      </div>
+
+      <div className="card">
+        <p><strong>Interests:</strong> {profile.interests}</p>
+        <p><strong>Likes talking about:</strong> {profile.talk_topics}</p>
+        <p><strong>Usual routes:</strong> {profile.usual_routes}</p>
+        {profile.instagram && <p><strong>Instagram:</strong> @{profile.instagram}</p>}
+        {profile.snapchat && <p><strong>Snapchat:</strong> {profile.snapchat}</p>}
+        {profile.linkedin && <p><strong>LinkedIn:</strong> {profile.linkedin}</p>}
+      </div>
+
+      {reviews.length > 0 && (
+        <div className="card">
+          <h2 style={{ marginTop: 0 }}>Reviews</h2>
+          {reviews.map((r) => (
+            <p key={r.id}>
+              <Stars value={r.stars} /> <strong>{r.profiles?.name}</strong>
+              <br />“{r.comment}”
+            </p>
+          ))}
+        </div>
       )}
-      <h1>{profile.name} {profile.pronouns ? "(" + profile.pronouns + ")" : ""}</h1>
-      <p>{average}</p>
-      <p>{profile.year} - {profile.major}</p>
-      <p>Interests: {profile.interests}</p>
-      <p>Likes talking about: {profile.talk_topics}</p>
-      <p>Usual routes: {profile.usual_routes}</p>
-      {profile.instagram && <p>Instagram: @{profile.instagram}</p>}
-      {profile.snapchat && <p>Snapchat: {profile.snapchat}</p>}
-      {profile.linkedin && <p>LinkedIn: {profile.linkedin}</p>}
-      <button onClick={handleReport}>Report</button>{" "}
-      <button onClick={handleBlock}>Block</button>
-      <p>{message}</p>
+
+      <p style={{ display: "flex", gap: 10 }}>
+        <button className="btn btn-ghost" onClick={handleReport}>Report</button>
+        <button className="btn btn-ghost" onClick={handleBlock}>Block</button>
+      </p>
+      {message && <p className="toast">{message}</p>}
     </main>
   );
 }

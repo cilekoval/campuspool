@@ -16,6 +16,12 @@ export default function Nav() {
 
   return (
     <>
+      <a href="/safety" style={{
+        display: "block", textAlign: "center", padding: "8px 12px",
+        background: "#003262", color: "#FDB515", fontWeight: 700, fontSize: 13,
+      }}>
+        Berkeley students only · Meet in public · Never pay in advance — read our safety policy
+      </a>
       <nav className="topnav">
         <a href="/" className="logo">CampusPool</a>
         <a href="/rides">Rides</a>

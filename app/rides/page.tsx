@@ -3,8 +3,14 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 
+function Stars({ value }: { value: number }) {
+  const full = Math.round(value);
+  return <span style={{ color: "#FDB515", letterSpacing: 1 }}>{"★".repeat(full)}{"☆".repeat(5 - full)}</span>;
+}
+
 export default function RidesPage() {
   const [rides, setRides] = useState<any[]>([]);
+  const [hostStars, setHostStars] = useState<Record<string, { avg: number; count: number }>>({});
   const [to, setTo] = useState("");
   const [date, setDate] = useState("");
   const [lookingFilter, setLookingFilter] = useState("all");
@@ -20,6 +26,20 @@ export default function RidesPage() {
         .gte("depart_at", new Date().toISOString())
         .order("depart_at", { ascending: true });
       setRides(data ?? []);
+
+      const hostIds = [...new Set((data ?? []).map((r: any) => r.host_id))];
+      if (hostIds.length) {
+        const { data: ratings } = await supabase
+          .from("ratings").select("ratee_id, stars").in("ratee_id", hostIds);
+        const map: Record<string, { avg: number; count: number }> = {};
+        (ratings ?? []).forEach((r: any) => {
+          const cur = map[r.ratee_id] ?? { avg: 0, count: 0 };
+          cur.avg = (cur.avg * cur.count + r.stars) / (cur.count + 1);
+          cur.count += 1;
+          map[r.ratee_id] = cur;
+        });
+        setHostStars(map);
+      }
     }
     load();
   }, []);
@@ -64,6 +84,7 @@ export default function RidesPage() {
         const people = joined + 1;
         const spotsLeft = (ride.seats_total ?? 4) - joined;
         const firstName = (ride.profiles?.name ?? "Berkeley student").split(" ")[0];
+        const hs = hostStars[ride.host_id];
         return (
           <div key={ride.id} className="card">
             <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
@@ -80,6 +101,9 @@ export default function RidesPage() {
                 </a>
                 <div className="muted">
                   {firstName} <span className="badge">✓ Berkeley</span>{" "}
+                  {hs
+                    ? <><Stars value={hs.avg} /> {hs.avg.toFixed(1)} ({hs.count})</>
+                    : <span>No ratings yet</span>}{" "}
                   <span className="badge badge-navy">
                     {ride.type === "offer" ? "Driver offer"
                       : ride.looking_for === "driver" ? "Looking for a car"
