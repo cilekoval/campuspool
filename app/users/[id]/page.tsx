@@ -15,6 +15,7 @@ export default function UserProfilePage() {
   const [ratingCount, setRatingCount] = useState(0);
   const [reviews, setReviews] = useState<any[]>([]);
   const [message, setMessage] = useState("");
+  const [myInterests, setMyInterests] = useState<string[]>([]);
 
   useEffect(() => {
     const id = window.location.pathname.split("/").pop() ?? "";
@@ -23,6 +24,11 @@ export default function UserProfilePage() {
       const { data } = await supabase
         .from("profiles").select("*").eq("id", id).single();
       setProfile(data);
+      const { data: auth } = await supabase.auth.getUser();
+      if (auth.user && auth.user.id !== id) {
+        const { data: mine } = await supabase.from("profiles").select("interests").eq("id", auth.user.id).single();
+        setMyInterests((mine?.interests ?? "").split(",").map((s: string) => s.trim().toLowerCase()).filter(Boolean));
+      }
       const { data: ratings } = await supabase
         .from("ratings")
         .select("*, profiles!rater_id(name)")
@@ -76,7 +82,14 @@ export default function UserProfilePage() {
       </div>
 
       <div className="card">
-        <p><strong>Interests:</strong> {profile.interests}</p>
+        {(() => {
+          const theirs = (profile.interests ?? "").split(",").map((s: string) => s.trim()).filter(Boolean);
+          const shared = theirs.filter((t: string) => myInterests.includes(t.toLowerCase()));
+          return (<>
+            {shared.length > 0 && <p><span className="badge badge-gold">You both like: {shared.join(", ")}</span></p>}
+            <p><strong>Interests:</strong> {theirs.join(", ") || "—"}</p>
+          </>);
+        })()}
         <p><strong>Likes talking about:</strong> {profile.talk_topics}</p>
         <p><strong>Usual routes:</strong> {profile.usual_routes}</p>
         {profile.instagram && <p><strong>Instagram:</strong> @{profile.instagram}</p>}

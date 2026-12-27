@@ -14,6 +14,7 @@ export default function RidesPage() {
   const [to, setTo] = useState("");
   const [date, setDate] = useState("");
   const [lookingFilter, setLookingFilter] = useState("all");
+  const [myInterests, setMyInterests] = useState<string[]>([]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -21,11 +22,16 @@ export default function RidesPage() {
     async function load() {
       const { data } = await supabase
         .from("rides")
-        .select("*, profiles!host_id(name, avatar_url), ride_members(user_id)")
+        .select("*, profiles!host_id(name, avatar_url, interests), ride_members(user_id)")
         .eq("status", "open")
         .gte("depart_at", new Date().toISOString())
         .order("depart_at", { ascending: true });
       setRides(data ?? []);
+      const { data: auth } = await supabase.auth.getUser();
+      if (auth.user) {
+        const { data: mine } = await supabase.from("profiles").select("interests").eq("id", auth.user.id).single();
+        setMyInterests((mine?.interests ?? "").split(",").map((s: string) => s.trim().toLowerCase()).filter(Boolean));
+      }
 
       const hostIds = [...new Set((data ?? []).map((r: any) => r.host_id))];
       if (hostIds.length) {
@@ -44,7 +50,10 @@ export default function RidesPage() {
     load();
   }, []);
 
-  const visible = rides.filter((ride) => {
+  const visible = [...rides].sort((a, b) => {
+    const count = (r: any) => (r.profiles?.interests ?? "").split(",").map((s: string) => s.trim().toLowerCase()).filter((t: string) => myInterests.includes(t)).length;
+    return count(b) - count(a);
+  }).filter((ride) => {
     if (!ride.to_place.toLowerCase().includes(to.trim().toLowerCase())) return false;
     if (date && new Date(ride.depart_at).toLocaleDateString("en-CA") !== date) return false;
     if (lookingFilter === "all") return true;
@@ -85,6 +94,8 @@ export default function RidesPage() {
         const spotsLeft = (ride.seats_total ?? 4) - joined;
         const firstName = (ride.profiles?.name ?? "Berkeley student").split(" ")[0];
         const hs = hostStars[ride.host_id];
+        const hostInterests = (ride.profiles?.interests ?? "").split(",").map((s: string) => s.trim()).filter(Boolean);
+        const shared = hostInterests.filter((t: string) => myInterests.includes(t.toLowerCase()));
         return (
           <div key={ride.id} className="card">
             <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
@@ -118,6 +129,7 @@ export default function RidesPage() {
               {ride.depart_latest_at ? " · flexible until " + new Date(ride.depart_latest_at).toLocaleTimeString() : ""}
             </p>
             {ride.meeting_point && <p className="muted" style={{ margin: "4px 0" }}>Pickup: {ride.meeting_point}</p>}
+            {shared.length > 0 && <p style={{ margin: "6px 0" }}><span className="badge badge-gold">You both like: {shared.join(", ")}</span></p>}
             {ride.luggage_space && <p className="muted" style={{ margin: "4px 0" }}>Luggage: {ride.luggage_space}</p>}
             <p style={{ margin: "8px 0 0", fontWeight: 700 }}>
               {ride.type === "offer"

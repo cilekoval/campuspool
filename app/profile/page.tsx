@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 
+const INTEREST_TAGS = ["Tennis","Startups","AI","Music","Hiking","Coffee","Movies","Books","Fitness","Travel","Food","Photography","Coding","Finance","Biotech","Football","Art","Languages","Gaming","Volunteering"];
+
 export default function ProfilePage() {
   const [userId, setUserId] = useState("");
   const [name, setName] = useState("");
@@ -87,7 +89,22 @@ export default function ProfilePage() {
       <input placeholder="Pronouns, e.g. she/her" value={pronouns} onChange={(e) => setPronouns(e.target.value)} /><br /><br />
       <input placeholder="Year, e.g. Sophomore" value={year} onChange={(e) => setYear(e.target.value)} /><br /><br />
       <input placeholder="Major" value={major} onChange={(e) => setMajor(e.target.value)} /><br /><br />
-      <input placeholder="Interests" value={interests} onChange={(e) => setInterests(e.target.value)} /><br /><br />
+      <p><strong>Interests</strong> <span style={{color:"#667085"}}>(tap up to 8 — shown as shared interests on rides)</span></p>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap",maxWidth:560}}>
+        {INTEREST_TAGS.map((tag) => {
+          const selected = interests.split(",").map((s) => s.trim()).filter(Boolean);
+          const active = selected.includes(tag);
+          return (
+            <button key={tag} type="button" onClick={() => {
+              const next = active ? selected.filter((s) => s !== tag) : selected.length < 8 ? [...selected, tag] : selected;
+              setInterests(next.join(", "));
+            }} style={{padding:"7px 13px",borderRadius:999,cursor:"pointer",border:"1px solid #003262",background:active?"#003262":"#fff",color:active?"#FDB515":"#003262",fontWeight:700}}>
+              {tag}
+            </button>
+          );
+        })}
+      </div>
+      <p style={{color:"#667085"}}>{interests || "No interests picked yet"}</p>
       <input placeholder="I like talking about" value={talkTopics} onChange={(e) => setTalkTopics(e.target.value)} /><br /><br />
       <input placeholder="Usual routes" value={usualRoutes} onChange={(e) => setUsualRoutes(e.target.value)} /><br /><br />
       <input placeholder="Instagram username" value={instagram} onChange={(e) => setInstagram(e.target.value)} /><br /><br />
